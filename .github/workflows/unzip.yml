@@ -1,0 +1,22 @@
+name: unzip
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip to repo root
+        run: |
+          unzip -o makefun-20261217-robot-root.zip
+          if [ -d makefun-20261217-robot ]; then
+            cp -a makefun-20261217-robot/. .
+            rm -rf makefun-20261217-robot
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -- .github/workflows/unzip.yml
+          git add -A
+          git diff --cached --quiet || git commit -m "Unzip makefun-20261217-robot-root.zip to repo root"
+          git push
